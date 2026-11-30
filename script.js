@@ -1,5 +1,45 @@
 const STORAGE_KEY = "focusTrackerV3";
 
+/* ---------- COMPLETION SOUND ----------
+   Put your notification file next to index.html and name it sound.mp3
+   (or change the path below). */
+
+const SOUND_FILE = "./sound.mp3";
+
+const doneSound = new Audio(SOUND_FILE);
+doneSound.preload = "auto";
+
+function playDoneSound() {
+    try {
+        doneSound.currentTime = 0;
+        const p = doneSound.play();
+        if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+}
+
+/* Browsers only allow audio after a user interaction, so "unlock" it on the first tap/click. */
+function unlockSound() {
+    doneSound.muted = true;
+
+    const p = doneSound.play();
+
+    const restore = () => {
+        doneSound.pause();
+        doneSound.currentTime = 0;
+        doneSound.muted = false;
+    };
+
+    if (p && p.then) {
+        p.then(restore).catch(() => { doneSound.muted = false; });
+    } else {
+        restore();
+    }
+}
+
+["pointerdown", "keydown"].forEach(evt =>
+    document.addEventListener(evt, unlockSound, { once: true })
+);
+
 /* ---------- WEEKLY SCHEDULE ----------
    Keys follow Date.getDay(): 0 = Sunday ... 6 = Saturday.
    Edit names / durations (minutes) here. */
@@ -101,9 +141,10 @@ function save() {
 }
 
 /* ---------- STREAK HISTORY ----------
-   habitLog = { start: "YYYY-MM-DD", days: { "YYYY-MM-DD": { done, total } } }
+   habitLog = { start: "YYYY-MM-DD", days: { "YYYY-MM-DD": { done, total, focus } } }
    done  = distinct default tasks completed that day
-   total = number of default tasks planned for that day */
+   total = number of default tasks planned for that day
+   focus = whole minutes studied that day */
 
 const HISTORY_KEY = "focusTrackerHistoryV1";
 
@@ -134,10 +175,17 @@ function recordHistory() {
             .filter(n => planned.includes(n))
     );
 
-    const entry = { done: doneSet.size, total: planned.length };
+    const entry = {
+        done: doneSet.size,
+        total: planned.length,
+        focus: Math.floor(state.focusSeconds / 60)
+    };
+
     const old = habitLog.days[state.date];
 
-    if (old && old.done === entry.done && old.total === entry.total) return;
+    if (old && old.done === entry.done &&
+        old.total === entry.total &&
+        old.focus === entry.focus) return;
 
     habitLog.days[state.date] = entry;
     localStorage.setItem(HISTORY_KEY, JSON.stringify(habitLog));
@@ -156,6 +204,18 @@ function dateKey(d) {
 function isFullDay(key) {
     const e = habitLog.days[key];
     return !!e && e.total > 0 && e.done >= e.total;
+}
+
+/* compact study time for calendar cells: "1h30m", "2h", "45m" */
+function formatStudy(minutes) {
+    if (!minutes || minutes <= 0) return "";
+
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+
+    if (h && m) return h + "h" + m + "m";
+    if (h) return h + "h";
+    return m + "m";
 }
 
 function calcStreaks() {
@@ -256,7 +316,20 @@ function renderStreak() {
 
         const cell = document.createElement("div");
         cell.className = "cal-cell";
-        cell.textContent = day;
+
+        const num = document.createElement("span");
+        num.className = "cal-num";
+        num.textContent = day;
+        cell.appendChild(num);
+
+        const studied = entry ? formatStudy(entry.focus) : "";
+
+        if (studied) {
+            const time = document.createElement("span");
+            time.className = "cal-time";
+            time.textContent = studied;
+            cell.appendChild(time);
+        }
 
         if (isFullDay(key)) {
             cell.classList.add("done");
@@ -270,7 +343,9 @@ function renderStreak() {
         if (key === todayKey) cell.classList.add("today");
 
         if (entry) {
-            cell.title = entry.done + " / " + entry.total + " default tasks";
+            cell.title = entry.done + " / " + entry.total +
+                " default tasks" +
+                (studied ? " · studied " + studied : "");
         }
 
         grid.appendChild(cell);
@@ -390,6 +465,7 @@ function updateTimer() {
 
         save();
         removeCompletedCard(task.id);
+        playDoneSound();
     }
 }
 
@@ -647,6 +723,7 @@ function endTask(id) {
 
     save();
     removeCompletedCard(id);
+    playDoneSound();
 }
 
 function deleteTask(id) {
