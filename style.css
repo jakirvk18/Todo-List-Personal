@@ -1003,8 +1003,10 @@ input:focus {
     position: relative;
     aspect-ratio: 1 / 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 3px;
     border-radius: 14px;
     border: 1px solid rgba(255, 255, 255, .06);
     background: rgba(255, 255, 255, .025);
@@ -1013,6 +1015,19 @@ input:focus {
     font-size: 12px;
     font-weight: 600;
     transition: transform .3s var(--ease), box-shadow .3s, border-color .3s;
+}
+
+.cal-num { line-height: 1; }
+
+/* study time shown under the date number, e.g. 1h30m */
+.cal-time {
+    font-family: Inter, sans-serif;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: .85;
 }
 
 .cal-cell:not(.blank):hover {
@@ -1033,10 +1048,12 @@ input:focus {
     box-shadow: 0 0 22px -6px var(--glow-mint), inset 0 1px 0 rgba(255, 255, 255, .15);
 }
 
+/* dot moved to the top-right corner so it never overlaps the time text */
 .cal-cell.done::after {
     content: "";
     position: absolute;
-    bottom: 6px;
+    top: 5px;
+    right: 5px;
     width: 4px;
     height: 4px;
     border-radius: 50%;
@@ -1151,7 +1168,9 @@ input:focus {
     .add-row { grid-template-columns: 1fr 125px; }
 
     .cal-grid { gap: 5px; }
-    .cal-cell { border-radius: 10px; font-size: 11px; }
+    .cal-cell { border-radius: 10px; font-size: 11px; gap: 2px; }
+    .cal-time { font-size: 7px; }
+    .cal-cell.done::after { top: 4px; right: 4px; }
 
     .bg-grid { height: 45vh; }
 }
