@@ -407,6 +407,7 @@ body::after {
     letter-spacing: -.03em;
     margin-top: 14px;
     line-height: 1;
+    white-space: nowrap;
     background: linear-gradient(180deg, #fff 30%, #aab0c6);
     -webkit-background-clip: text;
     background-clip: text;
@@ -949,7 +950,14 @@ input:focus {
         linear-gradient(160deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .014) 60%);
 }
 
-.streak-panel .stats { margin: 0 0 22px; }
+/* two stat boxes: wide "studied this month" + narrow "this month" */
+.streak-panel .stats {
+    grid-template-columns: 2fr 1fr;
+    margin: 0 0 22px;
+}
+
+.streak-panel .stat:nth-child(1) { --c: var(--a3); }
+.streak-panel .stat:nth-child(2) { --c: var(--mint); }
 
 .cal-head {
     display: flex;
