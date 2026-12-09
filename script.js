@@ -206,7 +206,7 @@ function isFullDay(key) {
     return !!e && e.total > 0 && e.done >= e.total;
 }
 
-/* compact study time for calendar cells: "1h30m", "2h", "45m" */
+/* compact study time: "1h30m", "2h", "45m" */
 function formatStudy(minutes) {
     if (!minutes || minutes <= 0) return "";
 
@@ -218,11 +218,11 @@ function formatStudy(minutes) {
     return m + "m";
 }
 
-function calcStreaks() {
+function calcCurrentStreak() {
     const now = new Date();
     now.setHours(12, 0, 0, 0);
 
-    /* current streak: today counts if done, otherwise start from yesterday */
+    /* today counts if done, otherwise start from yesterday */
     let current = 0;
     const cursor = new Date(now);
 
@@ -235,29 +235,7 @@ function calcStreaks() {
         cursor.setDate(cursor.getDate() - 1);
     }
 
-    /* best streak: longest run of consecutive complete days */
-    const keys = Object.keys(habitLog.days).filter(isFullDay).sort();
-
-    let best = 0;
-    let run = 0;
-    let prev = null;
-
-    keys.forEach(k => {
-        const d = new Date(k + "T12:00:00");
-
-        if (prev) {
-            const next = new Date(prev);
-            next.setDate(next.getDate() + 1);
-            run = dateKey(next) === k ? run + 1 : 1;
-        } else {
-            run = 1;
-        }
-
-        best = Math.max(best, run);
-        prev = d;
-    });
-
-    return { current, best };
+    return current;
 }
 
 /* ---------- STREAK CALENDAR ---------- */
@@ -309,6 +287,7 @@ function renderStreak() {
     }
 
     let monthComplete = 0;
+    let monthMinutes = 0;
 
     for (let day = 1; day <= daysInMonth; day++) {
         const key = dateKey(new Date(viewYear, viewMonth, day));
@@ -323,6 +302,8 @@ function renderStreak() {
         cell.appendChild(num);
 
         const studied = entry ? formatStudy(entry.focus) : "";
+
+        if (entry) monthMinutes += entry.focus || 0;
 
         if (studied) {
             const time = document.createElement("span");
@@ -358,10 +339,8 @@ function renderStreak() {
     document.getElementById("calNext").disabled =
         viewYear === now.getFullYear() && viewMonth === now.getMonth();
 
-    const streaks = calcStreaks();
-
-    document.getElementById("curStreak").textContent = streaks.current;
-    document.getElementById("bestStreak").textContent = streaks.best;
+    document.getElementById("curStreak").textContent = calcCurrentStreak();
+    document.getElementById("monthHours").textContent = formatStudy(monthMinutes) || "0m";
     document.getElementById("monthDone").textContent = monthComplete;
 }
 
