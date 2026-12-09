@@ -4,29 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FOCUS — Daily Tracker</title>
-
 <link rel="icon" type="image/png" href="./logo.png" sizes="32x32">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#05060b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-
-<!-- Font Awesome -->
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
-<!-- Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<!-- Styles -->
 <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
 
-<!-- background graphics (particle canvas is injected by fx.js) -->
 <div class="bg-grid" aria-hidden="true"></div>
 <div class="bg-spot" id="spot" aria-hidden="true"></div>
 
@@ -47,9 +37,7 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
                 <span>TIME </span>
                 ZAKIR
             </div>
-            <div class="hero-description">
-                STAY FOCUSED. FINISH STRONG.
-            </div>
+            <div class="hero-description">STAY FOCUSED. FINISH STRONG.</div>
         </div>
     </section>
 
@@ -58,12 +46,10 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
             <div class="stat-label"><i class="fa-solid fa-check"></i>Completed</div>
             <div class="stat-value" id="completed">0</div>
         </div>
-
         <div class="stat">
             <div class="stat-label"><i class="fa-solid fa-hourglass-half"></i>Remaining</div>
             <div class="stat-value" id="remaining">3</div>
         </div>
-
         <div class="stat">
             <div class="stat-label"><i class="fa-solid fa-bolt"></i>Focus time</div>
             <div class="stat-value" id="focusTime">0m</div>
@@ -75,77 +61,45 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
             <div class="progress-label">DAILY COMPLETION</div>
             <div class="progress-number" id="percentage">0%</div>
         </div>
-
-        <div class="progress-track">
-            <div class="progress-fill" id="progress"></div>
-        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
     </section>
 
     <section>
         <div class="section-header">
-            <div class="section-title">
-                ACTIVE <span>SESSIONS</span>
-            </div>
+            <div class="section-title">ACTIVE <span>SESSIONS</span></div>
             <div class="task-count" id="taskCount">03 TASKS</div>
         </div>
-
         <div id="taskList"></div>
     </section>
 
-    <!-- CUSTOM TASKS -->
     <section class="custom-panel">
         <div class="custom-heading">
             <i class="fa-solid fa-plus"></i>
             <div>CUSTOM <span>TASK</span></div>
         </div>
-
-        <input
-            id="taskName"
-            type="text"
-            placeholder="Enter task name..."
-            maxlength="80"
-        >
-
+        <input id="taskName" type="text" placeholder="Enter task name..." maxlength="80">
         <div class="add-row">
-            <input
-                id="taskDuration"
-                type="number"
-                min="1"
-                max="1440"
-                placeholder="Duration (minutes)"
-            >
-
-            <button class="add-btn" onclick="addTask()">
-                <i class="fa-solid fa-plus"></i>
-                ADD TASK
-            </button>
+            <input id="taskDuration" type="number" min="1" max="1440" placeholder="Duration (minutes)">
+            <button class="add-btn" onclick="addTask()"><i class="fa-solid fa-plus"></i>ADD TASK</button>
         </div>
     </section>
 
     <div class="reset-area">
-        <button class="reset-btn" onclick="resetDay()">
-            <i class="fa-solid fa-rotate-left"></i>
-            RESET DAY
-        </button>
+        <button class="reset-btn" onclick="resetDay()"><i class="fa-solid fa-rotate-left"></i>RESET DAY</button>
     </div>
 
-    <!-- STREAK CALENDAR -->
     <section class="streak-panel">
         <div class="panel-heading">
             <i class="fa-solid fa-fire"></i>
             <div>STREAK <span>TRACKER</span></div>
         </div>
-
-        <div class="panel-subtitle">
-            A day counts when every default task planned for it is completed.
-        </div>
+        <div class="panel-subtitle">A day counts when every default task planned for it is completed.</div>
 
         <div class="stats">
             <div class="stat">
                 <div class="stat-label"><i class="fa-solid fa-clock"></i>Studied this month</div>
                 <div class="stat-value" id="monthHours">0m</div>
             </div>
-
             <div class="stat">
                 <div class="stat-label"><i class="fa-solid fa-calendar-check"></i>This month</div>
                 <div class="stat-value" id="monthDone">0</div>
@@ -154,14 +108,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
 
         <div class="cal-head">
             <div class="cal-title" id="calTitle"></div>
-
             <div class="cal-nav">
-                <button onclick="changeMonth(-1)" title="Previous month">
-                    <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <button id="calNext" onclick="changeMonth(1)" title="Next month">
-                    <i class="fa-solid fa-chevron-right"></i>
-                </button>
+                <button onclick="changeMonth(-1)" title="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                <button id="calNext" onclick="changeMonth(1)" title="Next month"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
         </div>
 
@@ -175,11 +124,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     </section>
 
     <footer class="footer"><b>FOCUS.</b> STAY LOCKED IN</footer>
-
 </div>
 
 <script src="./script.js"></script>
 <script src="./fx.js"></script>
-
 </body>
 </html>
