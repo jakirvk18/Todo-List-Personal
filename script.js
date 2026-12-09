@@ -140,7 +140,7 @@ function save() {
     recordHistory();
 }
 
-/* ---------- STREAK HISTORY ----------
+/* ---------- STUDY HISTORY ----------
    habitLog = { start: "YYYY-MM-DD", days: { "YYYY-MM-DD": { done, total, focus } } }
    done  = distinct default tasks completed that day
    total = number of default tasks planned for that day
@@ -216,26 +216,6 @@ function formatStudy(minutes) {
     if (h && m) return h + "h" + m + "m";
     if (h) return h + "h";
     return m + "m";
-}
-
-function calcCurrentStreak() {
-    const now = new Date();
-    now.setHours(12, 0, 0, 0);
-
-    /* today counts if done, otherwise start from yesterday */
-    let current = 0;
-    const cursor = new Date(now);
-
-    if (!isFullDay(dateKey(cursor))) {
-        cursor.setDate(cursor.getDate() - 1);
-    }
-
-    while (isFullDay(dateKey(cursor))) {
-        current++;
-        cursor.setDate(cursor.getDate() - 1);
-    }
-
-    return current;
 }
 
 /* ---------- STREAK CALENDAR ---------- */
@@ -339,7 +319,6 @@ function renderStreak() {
     document.getElementById("calNext").disabled =
         viewYear === now.getFullYear() && viewMonth === now.getMonth();
 
-    document.getElementById("curStreak").textContent = calcCurrentStreak();
     document.getElementById("monthHours").textContent = formatStudy(monthMinutes) || "0m";
     document.getElementById("monthDone").textContent = monthComplete;
 }
